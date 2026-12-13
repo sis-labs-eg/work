@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صفحة الشغل — SIS Labs</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--cream:#f7f2e7;--green:#14532d;--green2:#1d6b3f;--ink:#1c2b23;--line:#dcd2bb;--card:#fffdf8}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7;-webkit-text-size-adjust:100%}
+  header{padding:30px 18px 10px;text-align:center}
+  h1{margin:0;font-size:25px;color:var(--green);letter-spacing:-.2px}
+  .sub{margin:8px auto 0;max-width:420px;font-size:14px;opacity:.7}
+  main{max-width:720px;margin:0 auto;padding:8px 14px 50px}
+  .day{margin-top:26px}
+  .day h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:15px;color:var(--green)}
+  .day h2 b{font-weight:700}
+  .day h2 span{font-size:12px;font-weight:400;opacity:.6}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 1px 2px rgba(20,83,45,.05)}
+  .label{margin:0 0 10px;font-size:15px;font-weight:600;word-break:break-word}
+  img.media,video.media{display:block;width:100%;height:auto;border-radius:11px;border:1px solid var(--line);background:#000}
+  video.media{max-height:70vh}
+  audio{width:100%;margin:2px 0 4px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  a.btn{display:inline-block;padding:8px 15px;border-radius:999px;font-size:13px;text-decoration:none;background:var(--green);color:#fff}
+  a.btn.ghost{background:transparent;color:var(--green);border:1px solid var(--green)}
+  a.btn:active{transform:translateY(1px)}
+  .meta{margin-top:8px;font-size:11px;opacity:.45;direction:ltr;text-align:right;word-break:break-all}
+  .empty,.err{text-align:center;padding:44px 12px;opacity:.65;font-size:14px}
+  footer{text-align:center;font-size:12px;opacity:.55;padding:0 16px 34px}
+  footer a{color:var(--green)}
+</style>
+</head>
+<body>
+<header>
+  <h1>صفحة الشغل</h1>
+  <p class="sub">كل تسليم هنا بلينك مباشر يفتح من الموبايل على طول. الصور والفيديوهات بتتشغل في الصفحة، والصوت بيتشغل من المشغل.</p>
+</header>
+<main id="app"><p class="empty">لحظة…</p></main>
+<footer>SIS Labs &middot; <a href="https://sis-labs.pages.dev/">الموقع</a></footer>
+<script>
+/* ============================================================
+   سجل الملفات: ضيف سطر جديد لكل ملف
+   {d:"التاريخ YYYY-MM-DD", f:"اسم الملف جوه فولدر التاريخ", label:"اللابل العربي"}
+   الملف اللي ترفعه من غير سطر هنا هيظهر لوحده باسمه.
+   ============================================================ */
+var REPO = "sis-labs-eg/work";
+var FILES = [
+  {d:"2026-12-13", f:"manaya-live-camera.png", label:"منايا: الصوت التفاعلي — الموقع اللايف"},
+  {d:"2026-12-13", f:"aoede.mp3", label:"١ — Aoede"},
+  {d:"2026-12-13", f:"leda.mp3", label:"٢ — Leda"},
+  {d:"2026-12-13", f:"kore.mp3", label:"٣ — Kore"},
+  {d:"2026-12-13", f:"flow-doctor-8s.mp4", label:"دكتور PHC — كليب Flow الأول (٨ ثواني، العلم فيه صح)"},
+  {d:"2026-12-13", f:"flow-doctor-8s-v2.mp4", label:"دكتور PHC — كليب Flow التاني (٨ ثواني)"},
+  {d:"2026-12-13", f:"phc-reel-36s-v2.mp4", label:"ريل PHC ٣٦ ثانية — النسخة المعدلة (الكارت متصلح)"}
+];
+var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
+function pathOf(it){ return "uploads/" + it.d + "/" + it.f; }
+function absUrl(p){ try { return new URL(p, document.baseURI).href; } catch(e){ return p; } }
+function kindOf(f){
+  var e = (f.split(".").pop() || "").toLowerCase();
+  if (["png","jpg","jpeg","webp","gif","avif","bmp","heic"].indexOf(e) >= 0) return "image";
+  if (["mp3","wav","m4a","ogg","opus","aac"].indexOf(e) >= 0) return "audio";
+  if (["mp4","webm","mov","m4v"].indexOf(e) >= 0) return "video";
+  return "file";
+}
+function prettyDate(d){
+  var p = d.split("-");
+  var m = parseInt(p[1], 10), day = parseInt(p[2], 10);
+  return day + " " + (MONTHS[m-1] || "") + " " + p[0];
+}
+
+function el(tag, cls, text){
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function card(it){
+  var p = pathOf(it), url = absUrl(p), kind = kindOf(it.f);
+  var c = el("div","card");
+  c.appendChild(el("p","label", it.label || it.f));
+  if (kind === "image"){
+    var img = el("img","media"); img.loading = "lazy"; img.alt = it.label || it.f; img.src = url;
+    c.appendChild(img);
+  } else if (kind === "video"){
+    var v = el("video","media"); v.controls = true; v.playsInline = true; v.preload = "metadata"; v.src = url;
+    c.appendChild(v);
+  } else if (kind === "audio"){
+    var a = el("audio"); a.controls = true; a.preload = "metadata"; a.src = url;
+    c.appendChild(a);
+  }
+  var row = el("div","row");
+  var open = el("a","btn", kind === "file" ? "افتح الملف" : "افتح في تاب جديد");
+  open.href = url; open.target = "_blank"; open.rel = "noopener";
+  row.appendChild(open);
+  var dl = el("a","btn ghost","تحميل");
+  dl.href = url; dl.setAttribute("download",""); dl.target = "_blank"; dl.rel = "noopener";
+  row.appendChild(dl);
+  c.appendChild(row);
+  c.appendChild(el("div","meta", url));
+  return c;
+}
+
+function render(){
+  var app = document.getElementById("app");
+  app.innerHTML = "";
+  if (!FILES.length){ app.appendChild(el("p","empty","لسه مفيش ملفات.")); return; }
+  var groups = {}, order = [];
+  FILES.forEach(function(it){
+    if (!groups[it.d]){ groups[it.d] = []; order.push(it.d); }
+    groups[it.d].push(it);
+  });
+  order.sort().reverse();
+  order.forEach(function(d){
+    var list = groups[d];
+    var sec = el("section","day");
+    var h = el("h2");
+    h.appendChild(el("b", null, prettyDate(d)));
+    h.appendChild(el("span", null, list.length === 1 ? "ملف واحد" : list.length + " ملفات"));
+    sec.appendChild(h);
+    list.forEach(function(it){ sec.appendChild(card(it)); });
+    app.appendChild(sec);
+  });
+}
+
+/* أي ملف مرفوع في uploads/ ومش مسجل فوق، يظهر تلقائي باسمه */
+function discover(){
+  var have = {};
+  FILES.forEach(function(it){ have[pathOf(it)] = 1; });
+  fetch("https://api.github.com/repos/" + REPO + "/git/trees/main?recursive=1")
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var extra = [];
+      (j.tree || []).forEach(function(t){
+        if (t.type !== "blob") return;
+        var m = /^uploads\/(\d{4}-\d{2}-\d{2})\/(.+)$/.exec(t.path);
+        if (!m || have[t.path]) return;
+        extra.push({d: m[1], f: m[2], label: m[2]});
+      });
+      if (extra.length){ FILES = FILES.concat(extra); render(); }
+    })
+    .catch(function(){});
+}
+
+render();
+discover();
+</script>
+</body>
+</html>
