@@ -144,6 +144,7 @@ function discover(){
         if (t.type !== "blob") return;
         var m = /^uploads\/(\d{4}-\d{2}-\d{2})\/(.+)$/.exec(t.path);
         if (!m || have[t.path]) return;
+        if (/\.(apk|aab|jks|keystore|p12|zip)$/i.test(t.path)) return; // ملفات خاصة متتعرضش
         extra.push({d: m[1], f: m[2], label: m[2]});
       });
       if (extra.length){ FILES = FILES.concat(extra); render(); }
