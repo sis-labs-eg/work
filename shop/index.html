@@ -27,7 +27,7 @@
   .btn:active{transform:translateY(1px)}
 
   header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
   .logo{font-weight:900;font-size:20px;letter-spacing:.3px}
   .logo span{color:var(--accent)}
   .bar a.tel{font-size:14px;color:var(--muted);text-decoration:none;direction:ltr}
@@ -64,7 +64,8 @@
   .step b{display:block;margin-bottom:4px}
   .step::before{counter-increment:s;content:counter(s);display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-bottom:8px}
 
-  .order{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .order{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);scroll-margin-top:78px}
+  #order{scroll-margin-top:78px}
   form{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(18,33,46,.06)}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
@@ -237,7 +238,7 @@
   </div>
 </footer>
 
-<div class="sticky-cta"><a class="btn" href="#order" style="width:100%">اطلب دلوقتي — 399 جنيه شامل الشحن</a></div>
+<div class="sticky-cta"><a class="btn" href="#order" style="width:100%">اطلب دلوقتي — 399 جنيه</a></div>
 
 <script>
 /* ====== إعدادات المتجر: غيّر من هنا بس ====== */
