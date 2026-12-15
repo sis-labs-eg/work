@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فحص الصوت — منايا</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--pink:#e6538f;--ink:#241a20;--soft:#fff5f9}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--soft);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  main{max-width:620px;margin:0 auto;padding:22px 16px 48px}
+  h1{font-size:22px;margin:0 0 6px;color:var(--pink)}
+  p.sub{margin:0 0 18px;font-size:14px;opacity:.7}
+  .card{background:#fff;border:1px solid #f3d6e3;border-radius:16px;padding:14px;margin:0 0 12px}
+  .card h2{font-size:16px;margin:0 0 8px}
+  button{font:inherit;padding:12px 18px;border-radius:999px;border:0;background:var(--pink);color:#fff;font-weight:600}
+  button.ghost{background:#fff;color:var(--pink);border:1px solid var(--pink)}
+  button:disabled{opacity:.5}
+  pre{background:#faf4f7;border:1px solid #f0dbe5;border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;direction:ltr;text-align:left}
+  .verdict{font-size:15px;font-weight:700;padding:10px 12px;border-radius:12px;background:#fff0f5;border:1px solid #f3cfe0;margin-top:10px}
+  .ok{color:#127a45}
+  .bad{color:#b3202f}
+  ol{padding-inline-start:20px;margin:8px 0}
+  li{margin:4px 0;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>فحص الصوت — منايا</h1>
+  <p class="sub">افتحي الصفحة دي من تليفون مُنايا نفسه (Chrome أو أي متصفح)، واضغطي الزرارين. الصفحة بتقولنا التليفون عنده صوت عربي ولا لأ، وبيفهم الكلام ولا لأ. مفيش أي بيانات بتتبعت لأي مكان.</p>
+
+  <div class="card">
+    <h2>١) الصوت العربي (إن التطبيق يتكلم)</h2>
+    <button id="speak">شغّلي صوت عربي</button>
+    <div id="speakOut" class="verdict">لسه ما اتجربش</div>
+    <pre id="voices"></pre>
+  </div>
+
+  <div class="card">
+    <h2>٢) الاستماع (إن التطبيق يسمعها)</h2>
+    <button id="listen" class="ghost">اسمّع منّي</button>
+    <div id="listenOut" class="verdict">لسه ما اتجربش</div>
+    <p class="sub" style="margin:10px 0 0">لما تدوسي، قولي بصوت واضح: «أهلاً يا مُنايا» أو «سين شين صاد».</p>
+    <pre id="listenLog"></pre>
+  </div>
+
+  <div class="card">
+    <h2>لو حاجة مش شغالة</h2>
+    <ol>
+      <li>افتحي إعدادات التليفون ← اللغة والإدخال ← إخراج النص لكلام (Text-to-speech) ← تأكدي إن العربي متحمّل.</li>
+      <li>لو الاستماع رفض، اسمحي للمتصفح باستخدام الميكروفون من إعدادات الموقع.</li>
+      <li>صوري الشاشة دي وابعتيها.</li>
+    </ol>
+  </div>
+</main>
+<script>
+(function(){
+  var out = document.getElementById('speakOut');
+  var voicesPre = document.getElementById('voices');
+  var listenOut = document.getElementById('listenOut');
+  var listenLog = document.getElementById('listenLog');
+
+  function listVoices(){
+    var v = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    var ar = v.filter(function(x){ return (x.lang||'').toLowerCase().indexOf('ar') === 0; });
+    voicesPre.textContent = 'عدد الأصوات: ' + v.length + '\n' + (ar.length
+      ? 'الأصوات العربية:\n' + ar.map(function(x){ return ' - ' + x.name + ' (' + x.lang + ')'; }).join('\n')
+      : 'مفيش أي صوت عربي على الجهاز.');
+    return ar;
+  }
+  if (window.speechSynthesis){
+    speechSynthesis.onvoiceschanged = listVoices;
+    setTimeout(listVoices, 300);
+    setTimeout(listVoices, 1500);
+  } else {
+    voicesPre.textContent = 'المتصفح ده مش بيدعم تشغيل الكلام.';
+  }
+
+  document.getElementById('speak').onclick = function(){
+    if (!window.speechSynthesis){ out.textContent = 'المتصفح مش بيدعم تشغيل الكلام.'; out.className='verdict bad'; return; }
+    var ar = listVoices();
+    var u = new SpeechSynthesisUtterance('أهلاً يا مُنايا، أنا ماشا صاحبتك');
+    if (ar.length) u.voice = ar[0];
+    u.lang = ar.length ? ar[0].lang : 'ar-EG';
+    u.rate = 0.9;
+    var started = false;
+    u.onstart = function(){ started = true; out.className='verdict ok'; out.textContent = 'اشتغل: التليفون عنده صوت عربي وبينطق.'; };
+    u.onerror = function(e){ out.className='verdict bad'; out.textContent = 'مشتغلش: ' + (e.error || 'خطأ') + (ar.length ? '' : ' (مفيش صوت عربي على الجهاز)'); };
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    setTimeout(function(){ if (!started && !out.textContent.indexOf('اشتغل') === 0){} }, 3000);
+    setTimeout(function(){
+      if (!started && out.className.indexOf('ok') === -1 && out.className.indexOf('bad') === -1){
+        out.className='verdict bad';
+        out.textContent = ar.length ? 'الصوت العربي موجود بس مطلعش صوت (جرّبي تعلّي صوت الميديا).' : 'مفيش صوت عربي على الجهاز، فالتطبيق مش هينطق من نفسه.';
+      }
+    }, 3500);
+  };
+
+  document.getElementById('listen').onclick = function(){
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR){ listenOut.className='verdict bad'; listenOut.textContent='المتصفح ده مش بيدعم الاستماع.'; return; }
+    listenOut.className='verdict'; listenOut.textContent='بسمع… اتكلمي دلوقتي (٦ ثواني)';
+    listenLog.textContent='';
+    var r = new SR();
+    r.lang = 'ar-EG';
+    r.interimResults = true;
+    r.continuous = false;
+    var got = [];
+    r.onresult = function(e){
+      for (var i = 0; i < e.results.length; i++){ got.push(e.results[i][0].transcript); }
+      listenLog.textContent = 'اللي سمعته: ' + got.join(' / ');
+    };
+    r.onerror = function(e){
+      listenOut.className='verdict bad';
+      listenOut.textContent = 'الاستماع مش شغال: ' + (e.error || 'خطأ') + (e.error === 'not-allowed' ? ' (لازم تسمحي بالميكروفون)' : '');
+      listenLog.textContent = JSON.stringify({error:e.error, message:e.message || ''});
+    };
+    r.onend = function(){
+      if (got.length){
+        listenOut.className='verdict ok';
+        listenOut.textContent = 'سمعت: ' + got[got.length-1];
+      } else if (listenOut.className.indexOf('bad') === -1){
+        listenOut.className='verdict bad';
+        listenOut.textContent = 'مسمعتش حاجة. جرّبي تاني بصوت أعلى.';
+      }
+    };
+    try { r.start(); } catch(err){ listenOut.className='verdict bad'; listenOut.textContent = 'مقدرتش أبدأ: ' + err.message; }
+    setTimeout(function(){ try { r.stop(); } catch(e){} }, 6000);
+  };
+})();
+</script>
+</body>
+</html>
